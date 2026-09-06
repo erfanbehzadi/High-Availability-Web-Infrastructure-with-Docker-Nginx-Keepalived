@@ -1,4 +1,4 @@
-# Shatel DevOps Task – High Availability Web Server
+High Availability Web Server
 
 ## Overview
 

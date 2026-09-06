@@ -188,7 +188,7 @@ If something doesn't work as expected, check [docs/troubleshooting.md](docs/trou
 ## Directory Structure
 
 ```
-shatel-devops-task/
+High-Availability-Web-Infrastructure-with-Docker-Nginx-Keepalived/
 ├── README.md
 ├── decisions.md
 ├── docs/

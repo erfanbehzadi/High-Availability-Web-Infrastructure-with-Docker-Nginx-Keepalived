@@ -137,7 +137,7 @@ Full details and failover testing steps: [docs/failover.md](docs/failover.md).
    ```bash
    sudo mkdir -p /etc/logrotate-custom.d
    sudo tee /etc/logrotate-custom.d/nginx-custom > /dev/null << 'EOF'
-   /home/erfan/shatel-task/docker/logs/*.log {
+   /home/erfan/docker/logs/*.log {
        daily
        rotate 7
        compress

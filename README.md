@@ -43,8 +43,9 @@ Follow these steps in order on **both server1 and server2**, unless noted otherw
 
 4. Clone this repository on each server:
    ```bash
-   git clone https://github.com/erfanbehzadi/shatel-devops-task.git
-   cd shatel-devops-task
+   git clone https://github.com/erfanbehzadi/High-Availability-Web-Infrastructure-with-Docker-Nginx-Keepalived.git
+   cd High-Availability-Web-Infrastructure-with-Docker-Nginx-Keepalived
+
    ```
 
 ### 1. Install Docker

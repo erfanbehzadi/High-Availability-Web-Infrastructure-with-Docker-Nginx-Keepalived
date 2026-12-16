@@ -1,0 +1,73 @@
+name: Validate HA web infrastructure
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Check shell script syntax
+        run: bash -n keepalived/check_web.sh scripts/*.sh
+
+      - name: Install Keepalived
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y keepalived
+
+      - name: Validate primary and backup Keepalived configurations
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo install -D -o root -g root -m 0755 keepalived/check_web.sh /etc/keepalived/check_web.sh
+          runner_interface="$(ip -o route show default | awk '{print $5; exit}')"
+          test -n "$runner_interface"
+
+          for config in keepalived/keepalived-master.conf keepalived/keepalived-backup.conf; do
+            temporary_config="$(mktemp)"
+            sed "s/interface ens33/interface ${runner_interface}/" "$config" > "$temporary_config"
+            sudo keepalived --config-test --use-file="$temporary_config"
+            rm -f "$temporary_config"
+          done
+
+      - name: Validate Docker Compose configuration
+        run: docker compose -f docker/docker-compose.yml config --quiet
+
+      - name: Build hardened Nginx image
+        run: docker build --tag ha-web-ci ./docker
+
+      - name: Smoke-test the Nginx container
+        shell: bash
+        run: |
+          set -euo pipefail
+          container_name="ha-web-ci"
+          body_file="$(mktemp)"
+          cleanup() {
+            docker logs "$container_name" || true
+            docker rm --force "$container_name" >/dev/null 2>&1 || true
+            rm -f "$body_file"
+          }
+          trap cleanup EXIT
+
+          docker run --detach --name "$container_name" --publish 127.0.0.1:8080:80 ha-web-ci
+
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:8080/ --output "$body_file"; then
+              break
+            fi
+            sleep 1
+          done
+
+          test -s "$body_file"
+          test "$(docker exec "$container_name" id -u)" = "1000"
+          docker exec "$container_name" nginx -t

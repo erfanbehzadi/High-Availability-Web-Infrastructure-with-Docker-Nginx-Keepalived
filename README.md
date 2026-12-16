@@ -1,5 +1,7 @@
 ## High Availability Web Server
 
+![CI](https://github.com/erfanbehzadi/High-Availability-Web-Infrastructure-with-Docker-Nginx-Keepalived/actions/workflows/ci.yml/badge.svg?branch=main)
+
 ## Overview
 
 This project sets up a high-availability web service using two Linux servers, Docker, Nginx, and Keepalived. It includes security hardening, automated log rotation, monitoring scripts, and documentation.
@@ -25,6 +27,10 @@ This project sets up a high-availability web service using two Linux servers, Do
 - **Key Sync:** Automatic sync of `authorized_keys` between servers every minute
 
 See [docs/architecture.md](docs/architecture.md) for the full architecture and network flow.
+
+## Automated CI validation
+
+GitHub Actions checks shell-script syntax, validates both Keepalived configurations, checks the Docker Compose definition, builds the custom Nginx image, and smoke-tests the running container (including its non-root user). The runner-specific network interface is substituted only for the Keepalived syntax check because `ens33` belongs to the two-VM lab environment. Actual VRRP failover and server power-off tests still require two separate VMs; they are documented in [docs/testing.md](docs/testing.md).
 
 ## Setup Instructions
 
@@ -116,6 +122,8 @@ The `devops` user's `authorized_keys` file is kept in sync from server1 to serve
 `sync_authorized_keys.sh` only needs to be installed on server1; server2 is just the receiving end.
 
 ### 5. Configure Keepalived (failover)
+
+Both sample configurations use the same example `auth_pass` value (`ChangeMe`). Replace it with your own shared value in **both** files before deployment; do not reuse the example value in a real environment.
 
 1. On **server1**, copy `keepalived/keepalived-master.conf` to `/etc/keepalived/keepalived.conf`.
 2. On **server2**, copy `keepalived/keepalived-backup.conf` to `/etc/keepalived/keepalived.conf`.

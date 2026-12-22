@@ -1,5 +1,7 @@
 # Testing Results
 
+The IP addresses shown below have been anonymized and replaced with reserved TEST-NET examples. The documented topology and test outcomes are retained; use your own lab addresses when reproducing the tests.
+
 This document contains the results of manual tests performed on the high-availability setup after final configuration.
 
 ## Test Environment

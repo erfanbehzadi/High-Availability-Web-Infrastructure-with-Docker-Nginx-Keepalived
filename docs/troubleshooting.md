@@ -53,14 +53,14 @@ Or log out and log back in.
 
 ## 5. Keepalived VIP misconfigured (wrong IP)
 
-**Symptom:** `ip a` shows a VIP in a different subnet (e.g., `192.168.100.200` instead of `192.168.2.200`).
+**Symptom:** `ip a` shows a VIP in a different subnet (e.g., `192.0.2.210` instead of `192.0.2.200`).
 
 **Cause:** Old Keepalived configuration with incorrect virtual_ipaddress.
 
 **Solution:**
 1. Stop Keepalived: `sudo systemctl stop keepalived`
 2. Remove any wrongly added IP if present: `sudo ip addr del <wrong-ip>/24 dev ens33`
-3. Rewrite `/etc/keepalived/keepalived.conf` with correct VIP (192.168.2.200/24) and correct interface (`ens33`).
+3. Rewrite `/etc/keepalived/keepalived.conf` with correct VIP (192.0.2.200/24) and correct interface (`ens33`).
 4. Start and enable: `sudo systemctl start keepalived && sudo systemctl enable keepalived`
 
 ## 6. Fail2ban not creating f2b-sshd chain in iptables
@@ -70,22 +70,22 @@ Or log out and log back in.
 **Explanation:** The chain is only created when Fail2ban bans an IP. To test:
 
 ```bash
-sudo fail2ban-client set sshd banip 192.168.2.99
+sudo fail2ban-client set sshd banip 192.0.2.99
 sudo iptables -S | grep f2b-sshd
-sudo fail2ban-client set sshd unbanip 192.168.2.99
+sudo fail2ban-client set sshd unbanip 192.0.2.99
 ```
 
 ## 7. Key synchronization script prompting for password
 
-**Symptom:** Running `sync_authorized_keys.sh` asks for `devops@192.168.2.102's password:`.
+**Symptom:** Running `sync_authorized_keys.sh` asks for `devops@192.0.2.102's password:`.
 
 **Cause:** The public key of `sync_key` is not present in the `authorized_keys` of the target server, or the private key file has incorrect permissions, or the IP in the script is wrong.
 
 **Solution:**
 - Ensure `sync_key.pub` is appended to `/home/devops/.ssh/authorized_keys` on **both** servers.
 - Ensure `sync_key` private key is owned by `devops` and mode `600`.
-- Verify the script uses the correct target IP (192.168.2.102).
-- Test manually: `sudo -u devops ssh -i /home/devops/.ssh/sync_key -o StrictHostKeyChecking=no devops@192.168.2.102 "echo ok"` should return `ok`.
+- Verify the script uses the correct target IP (192.0.2.102).
+- Test manually: `sudo -u devops ssh -i /home/devops/.ssh/sync_key -o StrictHostKeyChecking=no devops@192.0.2.102 "echo ok"` should return `ok`.
 
 ## 8. scp fails with "Permission denied (publickey)"
 
@@ -105,14 +105,14 @@ sudo fail2ban-client set sshd unbanip 192.168.2.99
 
 **Solution:**
 ```bash
-sudo chown -R 1000:1000 /home/erfan/shatel-task/docker/logs
-sudo chmod -R 755 /home/erfan/shatel-task/docker/logs
+sudo chown -R 1000:1000 /home/devops/docker/logs
+sudo chmod -R 755 /home/devops/docker/logs
 ```
 Then restart the container: `docker compose up -d --build`
 
 ## 10. Wrong IP in documentation or scripts after network change
 
-**Symptom:** Scripts or docs still reference old IPs (like `192.168.2.146` or `192.168.100.x`).
+**Symptom:** Scripts or docs still reference old IPs (like `192.0.2.146` or `192.0.2.x`).
 
 **Solution:**
 - Update the following files with current IPs:
@@ -123,16 +123,16 @@ Then restart the container: `docker compose up -d --build`
   - `docs/testing.md`
   - `/usr/local/bin/sync_authorized_keys.sh`
   - `/etc/keepalived/keepalived.conf`
-- Ensure server1 = `192.168.2.101`, server2 = `192.168.2.102`, VIP = `192.168.2.200`.
+- Ensure server1 = `192.0.2.101`, server2 = `192.0.2.102`, VIP = `192.0.2.200`.
 
 ---
 
 ## Final Network Reference
 | Component | IP Address |
 |-----------|------------|
-| server1   | 192.168.2.101/24 |
-| server2   | 192.168.2.102/24 |
-| VIP (web) | 192.168.2.200/24 |
+| server1   | 192.0.2.101/24 |
+| server2   | 192.0.2.102/24 |
+| VIP (web) | 192.0.2.200/24 |
 | Docker isolated network | 172.20.0.0/24 |
 | Container web IP | 172.20.0.10 |
 | Gateway | 192.168.2.2 |

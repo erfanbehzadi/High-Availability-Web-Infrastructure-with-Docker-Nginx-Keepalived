@@ -8,6 +8,8 @@ This project sets up a high-availability web service using two Linux servers, Do
 
 ## Architecture
 
+All `192.0.2.0/24` addresses in this repository are reserved documentation examples (TEST-NET-1), not live server addresses. Replace them with addresses from your own lab before deployment.
+
 - **Servers:** Ubuntu 22.04 LTS (2 VMs)
   - server1: 192.0.2.101
   - server2: 192.0.2.102
@@ -110,16 +112,16 @@ The `devops` user's `authorized_keys` file is kept in sync from server1 to serve
 2. Copy the **public** key (`sync_key.pub`) into `/home/devops/.ssh/authorized_keys` on **both** server1 and server2 (append it, don't replace the existing content).
 3. Test the connection from server1 without a password prompt:
    ```bash
-   sudo -u devops ssh -i /home/devops/.ssh/sync_key -o StrictHostKeyChecking=no devops@192.0.2.102 "echo ok"
+   sudo -u devops ssh -i /home/devops/.ssh/sync_key devops@192.0.2.102 "echo ok"
    ```
 4. On **server1 only**, install the sync script and schedule it via cron:
    ```bash
    sudo cp scripts/sync_authorized_keys.sh /usr/local/bin/sync_authorized_keys.sh
    sudo chmod +x /usr/local/bin/sync_authorized_keys.sh
-   (sudo crontab -u devops -l 2>/dev/null; echo "* * * * * /usr/local/bin/sync_authorized_keys.sh") | sudo crontab -u devops -
+   (sudo crontab -u devops -l 2>/dev/null; echo "* * * * * SYNC_TARGET_HOST=192.0.2.102 /usr/local/bin/sync_authorized_keys.sh") | sudo crontab -u devops -
    ```
 
-`sync_authorized_keys.sh` only needs to be installed on server1; server2 is just the receiving end.
+The address `192.0.2.102` is a documentation-only example. Replace it with the actual backup-node address in both the test command and cron entry before use. `sync_authorized_keys.sh` only needs to be installed on server1; server2 is just the receiving end.
 
 ### 5. Configure Keepalived (failover)
 

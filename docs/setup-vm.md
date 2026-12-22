@@ -7,7 +7,7 @@ This guide explains how to provision two Ubuntu 22.04 virtual machines with two 
 
 ### 1. Create Two VMs
 - Use VMware Workstation (or VirtualBox).
-- Create two VMs named `shatel-server1` and `shatel-server2`.
+- Create two VMs named `server1` and `server2`.
 - Allocate:
   - 2 GB RAM
   - 2 CPU cores
@@ -19,9 +19,9 @@ This guide explains how to provision two Ubuntu 22.04 virtual machines with two 
 - Boot and install with default settings.
 - During installation:
   - Set hostname:
-    - `shatel-server1` for first VM
-    - `shatel-server2` for second VM
-  - Create a user (e.g., `erfan`) with sudo privileges.
+    - `server1` for first VM
+    - `server2` for second VM
+  - Create a non-personal lab user (e.g., `labadmin`) with sudo privileges.
   - **Enable OpenSSH server** when prompted.
 
 ### 3. Configure Static IPs
@@ -34,10 +34,10 @@ network:
     ens33:
       dhcp4: false
       addresses:
-        - 192.168.2.101/24
+        - 192.0.2.101/24
       routes:
         - to: default
-          via: 192.168.2.2
+          via: 192.0.2.1
       nameservers:
         addresses:
           - 8.8.8.8
@@ -45,17 +45,17 @@ network:
   version: 2
 ```
 
-For server2 (IP `192.168.2.102/24`):
+For server2 (IP `192.0.2.102/24`):
 ```yaml
 network:
   ethernets:
     ens33:
       dhcp4: false
       addresses:
-        - 192.168.2.102/24
+        - 192.0.2.102/24
       routes:
         - to: default
-          via: 192.168.2.2
+          via: 192.0.2.1
       nameservers:
         addresses:
           - 8.8.8.8

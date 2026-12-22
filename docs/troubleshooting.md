@@ -85,7 +85,7 @@ sudo fail2ban-client set sshd unbanip 192.0.2.99
 - Ensure `sync_key.pub` is appended to `/home/devops/.ssh/authorized_keys` on **both** servers.
 - Ensure `sync_key` private key is owned by `devops` and mode `600`.
 - Verify the script uses the correct target IP (192.0.2.102).
-- Test manually: `sudo -u devops ssh -i /home/devops/.ssh/sync_key -o StrictHostKeyChecking=no devops@192.0.2.102 "echo ok"` should return `ok`.
+- Test manually: `sudo -u devops ssh -i /home/devops/.ssh/sync_key devops@192.0.2.102 "echo ok"` should return `ok`.
 
 ## 8. scp fails with "Permission denied (publickey)"
 

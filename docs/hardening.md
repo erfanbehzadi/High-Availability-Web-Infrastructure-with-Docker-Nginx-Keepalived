@@ -67,7 +67,7 @@ Install and configure:
 sudo apt install -y fail2ban
 sudo tee /etc/fail2ban/jail.local > /dev/null << 'EOF'
 [DEFAULT]
-ignoreip = 127.0.0.1/8 192.168.2.101
+ignoreip = 127.0.0.1/8 192.0.2.101
 
 [sshd]
 enabled = true

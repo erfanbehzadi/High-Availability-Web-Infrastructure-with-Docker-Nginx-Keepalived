@@ -101,7 +101,7 @@ echo -e 'APT::Periodic::Update-Package-Lists "0";\nAPT::Periodic::Unattended-Upg
 
 ## Result
 After these steps, both servers have:
-- Static IPs in the same subnet (`192.168.2.0/24`).
+- Static IPs in the same subnet (`192.0.2.0/24`).
 - Second disk mounted at `/var/lib`.
 - SSH server running.
 - No automatic updates to interfere with lab work.

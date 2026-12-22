@@ -135,6 +135,6 @@ Then restart the container: `docker compose up -d --build`
 | VIP (web) | 192.0.2.200/24 |
 | Docker isolated network | 172.20.0.0/24 |
 | Container web IP | 172.20.0.10 |
-| Gateway | 192.168.2.2 |
+| Gateway | 192.0.2.1 |
 | DNS | 8.8.8.8, 8.8.4.4 |
 ```

@@ -1,6 +1,6 @@
 #!/bin/bash
-ACCESS_LOG="/home/erfan/shatel-task/docker/logs/access.log"
-ERROR_LOG="/home/erfan/shatel-task/docker/logs/error.log"
+ACCESS_LOG="/home/devops/docker/logs/access.log"
+ERROR_LOG="/home/devops/docker/logs/error.log"
 REPORT="/tmp/web_report_$(date +%F).txt"
 
 echo "Top 3 IPs by requests:" > "$REPORT"

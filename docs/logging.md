@@ -7,7 +7,7 @@ This project uses Nginx access and error logs stored on the host via bind mount.
 On each server, logs are stored at:
 
 ```
-/home/erfan/shatel-task/docker/logs/
+/home/devops/docker/logs/
 ```
 
 - `access.log` – HTTP access logs
@@ -18,7 +18,7 @@ On each server, logs are stored at:
 File: `/etc/logrotate.d/nginx-custom`
 
 ```text
-/home/erfan/shatel-task/docker/logs/*.log {
+/home/devops/docker/logs/*.log {
     daily
     rotate 7
     compress

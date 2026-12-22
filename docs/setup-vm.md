@@ -1,5 +1,7 @@
 # VM Setup Guide
 
+All addresses in this guide use the reserved `192.0.2.0/24` documentation range. Replace them with addresses from your own isolated lab before applying the configuration.
+
 ## Overview
 This guide explains how to provision two Ubuntu 22.04 virtual machines with two disks each, configure static IPs, and prepare them for the rest of the project.
 

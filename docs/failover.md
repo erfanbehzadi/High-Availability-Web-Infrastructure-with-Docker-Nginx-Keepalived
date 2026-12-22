@@ -6,10 +6,12 @@ High availability is achieved using Keepalived with VRRP (Virtual Router Redunda
 ## Virtual IP (VIP)
 
 ```
-192.168.2.200
+192.0.2.200
 ```
 
 ## Keepalived Configuration
+
+The `ChangeMe` authentication value is a placeholder for documentation only. Replace it with a private value of your own on both nodes before deployment.
 
 ### Master (server1)
 File: `/etc/keepalived/keepalived.conf`
@@ -29,10 +31,10 @@ vrrp_instance VI_1 {
     advert_int 1
     authentication {
         auth_type PASS
-        auth_pass mypass123
+        auth_pass ChangeMe
     }
     virtual_ipaddress {
-        192.168.2.200/24
+        192.0.2.200/24
     }
     track_script {
         check_web
@@ -58,10 +60,10 @@ vrrp_instance VI_1 {
     advert_int 1
     authentication {
         auth_type PASS
-        auth_pass mypass123
+        auth_pass ChangeMe
     }
     virtual_ipaddress {
-        192.168.2.200/24
+        192.0.2.200/24
     }
     track_script {
         check_web
@@ -88,13 +90,13 @@ If any check fails, Keepalived reduces the priority by 60 and eventually release
 
 ## Failover Testing
 
-1. Access `http://192.168.2.200` and verify the page loads.
+1. Access `http://192.0.2.200` and verify the page loads.
 2. Stop Docker on server1:
    ```bash
    sudo systemctl stop docker
    ```
 3. Wait a few seconds.
-4. Access `http://192.168.2.200` again. It should still work, now served by server2.
+4. Access `http://192.0.2.200` again. It should still work, now served by server2.
 5. Restart Docker on server1:
    ```bash
    sudo systemctl start docker

@@ -9,9 +9,9 @@ This project sets up a high-availability web service using two Linux servers, Do
 ## Architecture
 
 - **Servers:** Ubuntu 22.04 LTS (2 VMs)
-  - server1: 192.168.2.101
-  - server2: 192.168.2.102
-  - Virtual IP (VIP): 192.168.2.200
+  - server1: 192.0.2.101
+  - server2: 192.0.2.102
+  - Virtual IP (VIP): 192.0.2.200
 - **Disks:**
   - 10 GB for `/`
   - 20 GB mounted at `/var/lib`
@@ -80,9 +80,9 @@ See [docs/docker.md](docs/docker.md) for details on the Dockerfile and Compose f
 
 1. Run the user/SSH setup script:
    ```bash
-   sudo bash scripts/setup_user.sh
+   sudo env SSH_PUBLIC_KEY="$(cat ~/.ssh/id_ed25519.pub)" bash scripts/setup_user.sh
    ```
-   This creates the `devops` user, installs the provided SSH public key, and hardens `sshd_config` (`PermitRootLogin no`, `PasswordAuthentication no`, `AllowUsers devops`).
+   This creates the `devops` user, installs the SSH public key supplied through `SSH_PUBLIC_KEY`, and hardens `sshd_config` (`PermitRootLogin no`, `PasswordAuthentication no`, `AllowUsers devops`).
 2. Configure the firewall:
    ```bash
    sudo bash scripts/setup_iptables.sh
@@ -110,7 +110,7 @@ The `devops` user's `authorized_keys` file is kept in sync from server1 to serve
 2. Copy the **public** key (`sync_key.pub`) into `/home/devops/.ssh/authorized_keys` on **both** server1 and server2 (append it, don't replace the existing content).
 3. Test the connection from server1 without a password prompt:
    ```bash
-   sudo -u devops ssh -i /home/devops/.ssh/sync_key -o StrictHostKeyChecking=no devops@192.168.2.102 "echo ok"
+   sudo -u devops ssh -i /home/devops/.ssh/sync_key -o StrictHostKeyChecking=no devops@192.0.2.102 "echo ok"
    ```
 4. On **server1 only**, install the sync script and schedule it via cron:
    ```bash
@@ -146,7 +146,7 @@ Full details and failover testing steps: [docs/failover.md](docs/failover.md).
    ```bash
    sudo mkdir -p /etc/logrotate-custom.d
    sudo tee /etc/logrotate-custom.d/nginx-custom > /dev/null << 'EOF'
-   /home/erfan/docker/logs/*.log {
+   /home/devops/docker/logs/*.log {
        daily
        rotate 7
        compress

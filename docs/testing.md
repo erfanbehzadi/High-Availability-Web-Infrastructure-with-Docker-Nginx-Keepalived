@@ -3,9 +3,9 @@
 This document contains the results of manual tests performed on the high-availability setup after final configuration.
 
 ## Test Environment
-- **server1 IP:** 192.168.2.101
-- **server2 IP:** 192.168.2.102
-- **VIP:** 192.168.2.200
+- **server1 IP:** 192.0.2.101
+- **server2 IP:** 192.0.2.102
+- **VIP:** 192.0.2.200
 - **Date:** 2026-08-28
 
 ---
@@ -15,11 +15,11 @@ This document contains the results of manual tests performed on the high-availab
 ### Scenario A: Docker stop on server1
 
 **Steps:**
-1. Confirmed VIP (`192.168.2.200`) was on server1: `ip a | grep 192.168.2.200`.
+1. Confirmed VIP (`192.0.2.200`) was on server1: `ip a | grep 192.0.2.200`.
 2. Stopped Docker on server1: `sudo systemctl stop docker`.
 3. Waited 30 seconds.
-4. Checked VIP on server2: `ip a | grep 192.168.2.200` → VIP appeared on server2.
-5. Accessed `http://192.168.2.200` from client → page loaded successfully (HTTP 200).
+4. Checked VIP on server2: `ip a | grep 192.0.2.200` → VIP appeared on server2.
+5. Accessed `http://192.0.2.200` from client → page loaded successfully (HTTP 200).
 6. Restarted Docker on server1: `sudo systemctl start docker`.
 7. Waited 20 seconds.
 8. Checked VIP on server1 → VIP returned to server1.
@@ -37,8 +37,8 @@ Tested directly by powering off server1 from VMware. VIP moved to server2 within
 ## 2. SSH Key Synchronization
 
 **Steps:**
-- Cleaned `authorized_keys` on both servers to contain only Shuttle public key and `sync_key` public key.
-- Updated `sync_authorized_keys.sh` to use `scp` with correct IP (192.168.2.102).
+- Cleaned `authorized_keys` on both servers to contain only configured public key and `sync_key` public key.
+- Updated `sync_authorized_keys.sh` to use `scp` with correct IP (192.0.2.102).
 - Set cron job to run every minute: `* * * * * /usr/local/bin/sync_authorized_keys.sh`.
 - Manually ran script: `sudo -u devops /usr/local/bin/sync_authorized_keys.sh` → success, no password.
 - Added test line `# test-sync` to server1's `authorized_keys`.
@@ -64,7 +64,7 @@ PubkeyAuthentication yes
 AllowUsers devops
 ```
 
-**Test:** Attempted password login with `erfan` via PuTTY → rejected. Only key-based login as `devops` works.
+**Test:** Attempted password login with the initial lab user via PuTTY → rejected. Only key-based login as `devops` works.
 
 **Result:** PASS ✅
 
@@ -97,7 +97,7 @@ sudo fail2ban-client status sshd
 - `active (running)` on both servers.
 - Jail `sshd` enabled.
 - `Currently banned: 0`, `Total banned: 0`.
-- Tested by banning IP `192.168.2.99` → `f2b-sshd` chain appeared and rule REJECT added. Then unban successfully.
+- Tested by banning IP `192.0.2.99` → `f2b-sshd` chain appeared and rule REJECT added. Then unban successfully.
 
 **Result:** PASS ✅
 
@@ -151,4 +151,4 @@ sudo fail2ban-client status sshd
 ---
 
 ## Summary
-All required features of the task have been implemented and tested successfully. The system is ready for production-like use.
+All required features of the task have been implemented and tested successfully. The documented lab tests passed in this two-VM test environment. Review environment-specific security settings and validate operational requirements before production use.
